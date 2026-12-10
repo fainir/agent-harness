@@ -103,7 +103,17 @@ Other agents: point them at `~/.agents/skills` and paste `rules/harness.md` into
 
 ### Get help setting up one workflow
 
-[Request a free setup review](https://aiyourwork.chat/services?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-setup#implementation-request) for one repository. Share the coding agent you use, a recurring task and what someone should verify when it finishes. We agree on scope and price before any paid implementation.
+[Request a free setup review](https://aiyourwork.chat/services?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-setup#implementation-request) for one repository and one workflow. Include the coding agent you use and adapt this example to your team. We agree on scope and price before any paid implementation.
+
+```text
+Update release notes
+in one repository.
+Run our docs check.
+Report the command
+and the result.
+Try one update in a
+disposable copy.
+```
 
 ## Layout
 
