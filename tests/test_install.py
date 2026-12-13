@@ -69,7 +69,7 @@ class InstallerTest(unittest.TestCase):
                 self.assertEqual(snapshot(self.home), before)
                 self.assertEqual(preview[0], "Install preview (no files changed)")
                 self.assertTrue(any(line.endswith(f".{tool}/{config}") for line in preview))
-                self.assertFalse(any(f"/.{other}/" in line for line in preview))
+                self.assertFalse(any(f"{other_file.parent}/" in line for line in preview))
                 self.assertEqual(preview[1:], self.invoke("--tool", tool).stdout.splitlines())
                 self.assertEqual(list(other_file.parent.iterdir()), [other_file])
                 self.assertTrue((self.home / f".{tool}/skills/ship").is_symlink())
