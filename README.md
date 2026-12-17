@@ -101,6 +101,14 @@ The installer links shared skills into `~/.agents/skills` and the selected tools
 
 Other agents: point them at `~/.agents/skills` and paste `rules/harness.md` into their `AGENTS.md` or system prompt.
 
+### Background runs
+
+Run background jobs in folders you trust. The company runner, portfolio workers and rehearsal script default to Claude Code’s standard permission mode or Codex’s workspace-write sandbox. Codex keeps its configured approval policy and its project and hook trust checks. The runners select a configured Codex `build` profile automatically. Git workspaces and standalone ledger folders both work.
+
+Existing `CLAUDE_FLAGS` and `CODEX_FLAGS` settings still override the company and portfolio defaults. Review any flags already saved with a schedule before restarting it.
+
+Run any step requiring a new approval in an interactive session. Run the offline suite to check the arguments passed to both clients before enabling a schedule. [Claude Code permissions](https://code.claude.com/docs/en/permissions) · [Codex automation permissions](https://learn.chatgpt.com/docs/non-interactive-mode#permissions-and-safety).
+
 ### Get help setting up one workflow
 
 [Request a free setup review](https://aiyourwork.chat/services?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-setup#implementation-request) for one repository and one workflow. Include the coding agent you use and adapt this example to your team. We agree on scope and price before any paid implementation.
