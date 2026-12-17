@@ -11,8 +11,9 @@ ROOT="$(cd "${1:-.}" && pwd)"; cd "$ROOT"
 [ -f PORTFOLIO.md ] || { echo "no PORTFOLIO.md in $ROOT" >&2; exit 1; }
 RUNNER="${RUNNER:-claude}"; MAX_ACTIVE="${MAX_ACTIVE:-5}"; PROMPT="${PROMPT:-continue}"; TIMEOUT="${TIMEOUT:-2400}"
 STAGES="${STAGES:-validating building launched growing}"
-CLAUDE_FLAGS="${CLAUDE_FLAGS:---permission-mode bypassPermissions}"
-CODEX_FLAGS="${CODEX_FLAGS:---profile build --dangerously-bypass-approvals-and-sandbox --dangerously-bypass-hook-trust --skip-git-repo-check}"
+CLAUDE_FLAGS="${CLAUDE_FLAGS:---permission-mode default}"
+default_codex_flags="--sandbox workspace-write"
+if [ -f "${CODEX_HOME:-$HOME/.codex}/build.config.toml" ]; then default_codex_flags="$default_codex_flags --profile build"; fi
 # Inside a Claude Code session (desktop app or CLI) the shell carries that session's own ANTHROPIC_API_KEY and
 # ANTHROPIC_BASE_URL, which expire with the session. Workers must use the CLI's own login (claude auth login) instead.
 if [ "${CLAUDECODE:-}" = 1 ] && [ "${TICK_KEEP_ENV_AUTH:-0}" != 1 ]; then unset ANTHROPIC_API_KEY ANTHROPIC_BASE_URL; fi
@@ -40,7 +41,12 @@ for entry in "${active[@]}"; do
   log=".runtime/ticks/$id-$STAMP.log"
   (
     cd "$folder" || exit 1
-    if [ "$RUNNER" = codex ]; then exec codex exec $CODEX_FLAGS "$PROMPT"; else exec claude -p "$PROMPT" $CLAUDE_FLAGS; fi
+    if [ "$RUNNER" = codex ]; then
+      if ! git rev-parse --show-toplevel >/dev/null 2>&1; then default_codex_flags="$default_codex_flags --skip-git-repo-check"; fi
+      exec codex exec ${CODEX_FLAGS:-$default_codex_flags} -- "$PROMPT"
+    else
+      exec claude -p $CLAUDE_FLAGS -- "$PROMPT"
+    fi
   ) > "$log" 2>&1 < /dev/null &
   pid=$!
   # Watchdog: detached stdio so it never holds a pipe open; its sleep is killed with it below.

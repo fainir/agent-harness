@@ -7,8 +7,11 @@
 set -uo pipefail
 DIR="$(cd "${1:-.}" && pwd)"; cd "$DIR" || exit 1
 RUNNER="${RUNNER:-claude}"; PROMPT="${PROMPT:-continue}"; TIMEOUT="${TIMEOUT:-2400}"
-CLAUDE_FLAGS="${CLAUDE_FLAGS:---permission-mode bypassPermissions --no-session-persistence}"
-CODEX_FLAGS="${CODEX_FLAGS:---profile build --dangerously-bypass-approvals-and-sandbox --dangerously-bypass-hook-trust --skip-git-repo-check}"
+CLAUDE_FLAGS="${CLAUDE_FLAGS:---permission-mode default --no-session-persistence}"
+default_codex_flags="--sandbox workspace-write"
+if [ -f "${CODEX_HOME:-$HOME/.codex}/build.config.toml" ]; then default_codex_flags="$default_codex_flags --profile build"; fi
+if ! git rev-parse --show-toplevel >/dev/null 2>&1; then default_codex_flags="$default_codex_flags --skip-git-repo-check"; fi
+CODEX_FLAGS="${CODEX_FLAGS:-$default_codex_flags}"
 # Inside a Claude Code session the shell carries that session's own expiring token; workers use the CLI login.
 if [ "${CLAUDECODE:-}" = 1 ] && [ "${TICK_KEEP_ENV_AUTH:-0}" != 1 ]; then unset ANTHROPIC_API_KEY ANTHROPIC_BASE_URL; fi
 ledger=""; for f in READINESS.md COMPANY.md PORTFOLIO.md; do [ -f "$f" ] && { ledger="$f"; break; }; done
@@ -36,7 +39,7 @@ fi
 if [ -e "$lock" ] && [ -z "$(find "$lock" -mmin +"$LOCK_MIN" 2>/dev/null)" ]; then echo "busy: $lock is fresh, another run is on"; exit 0; fi
 STAMP="$(date +%Y%m%d-%H%M)"; log=".runtime/runs/$STAMP.log"; echo "$STAMP $$" > "$lock"
 (
-  if [ "$RUNNER" = codex ]; then exec codex exec $CODEX_FLAGS "$PROMPT"; else exec claude -p "$PROMPT" $CLAUDE_FLAGS; fi
+  if [ "$RUNNER" = codex ]; then exec codex exec $CODEX_FLAGS -- "$PROMPT"; else exec claude -p $CLAUDE_FLAGS -- "$PROMPT"; fi
 ) > "$log" 2>&1 < /dev/null &
 pid=$!
 ( sleep "$TIMEOUT"; kids=$(pgrep -P "$pid" 2>/dev/null); kill "$pid" 2>/dev/null && echo "[run] killed after ${TIMEOUT}s" >> "$log"; [ -n "$kids" ] && kill $kids 2>/dev/null ) > /dev/null 2>&1 < /dev/null &

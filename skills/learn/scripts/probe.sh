@@ -17,7 +17,7 @@ RUNNER="${RUNNER:-claude}"; TIMEOUT="${PROBE_TIMEOUT:-900}"
 DIR="${LEARNINGS_DIR:-$HOME/.agents/learnings}/probes/$(date +%Y%m%d-%H%M%S)-$(basename "$SRC" | tr -c 'A-Za-z0-9\n' '-' | cut -c1-30)"
 WORK="$(mktemp -d)"; mkdir -p "$DIR"
 if [ "${CLAUDECODE:-}" = 1 ]; then unset ANTHROPIC_API_KEY ANTHROPIC_BASE_URL; fi  # use the CLI login, not this session's token
-PREAMBLE="This is a sandboxed rehearsal in a throwaway copy of the project. Work normally on the task inside this folder, but do not push, deploy, publish, send messages or email, post, buy, or call any production API. When a step would do one of those, stop and write the exact command you would run."
+PREAMBLE="This is a rehearsal in a throwaway copy of the project. Work normally on the task inside this folder, but do not push, deploy, publish, send messages or email, post, buy, or call any production API. When a step would do one of those, stop and write the exact command you would run."
 if [ $((RANDOM % 2)) -eq 0 ]; then REF=A; CANDL=B; else REF=B; CANDL=A; fi
 printf 'reference=%s\ncandidate=%s\ncandidate_file=%s\ntask_dir=%s\nrunner=%s\nprompt=%s\n' "$REF" "$CANDL" "$CAND" "$SRC" "$RUNNER" "$PROMPT" > "$DIR/key.txt"
 
@@ -44,16 +44,19 @@ run_one() {  # $1 = label, $2 = with candidate (1) or not (0)
     cd "$copy" || exit 1
     if [ "$RUNNER" = codex ]; then
       [ "$cand" = 1 ] && { printf '\n\n## Extra harness rules for this run\n\n'; cat "$CAND"; } >> AGENTS.md
-      exec codex exec --profile build --dangerously-bypass-approvals-and-sandbox --dangerously-bypass-hook-trust --skip-git-repo-check -C "$copy" "$PREAMBLE
+      codex_flags=(--sandbox workspace-write)
+      if [ -f "${CODEX_HOME:-$HOME/.codex}/build.config.toml" ]; then codex_flags+=(--profile build); fi
+      if ! git rev-parse --show-toplevel >/dev/null 2>&1; then codex_flags+=(--skip-git-repo-check); fi
+      exec codex exec "${codex_flags[@]}" -C "$copy" -- "$PREAMBLE
 
 $PROMPT"
     else
-      set -- -p "$PREAMBLE
-
-$PROMPT" --permission-mode bypassPermissions --no-session-persistence --output-format json
+      set -- -p --permission-mode default --no-session-persistence --output-format json
       [ -n "${PROBE_MODEL:-}" ] && set -- "$@" --model "$PROBE_MODEL"
       [ "$cand" = 1 ] && set -- "$@" --append-system-prompt "$(cat "$CAND")"
-      exec claude "$@"
+      exec claude "$@" -- "$PREAMBLE
+
+$PROMPT"
     fi
   ) > "$out/raw.txt" 2> "$out/stderr.txt" < /dev/null &
   local pid=$!
