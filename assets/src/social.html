@@ -1,20 +1,29 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><style>
   html,body{margin:0}
-  body{width:1280px;height:640px;box-sizing:border-box;background:#f6f7fb;font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif;display:flex;align-items:center;padding:0 80px;gap:56px;position:relative;overflow:hidden}
+  body{width:1280px;height:640px;box-sizing:border-box;background:#f6f7fb;font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif;display:flex;align-items:center;padding:0 72px;gap:52px;position:relative;overflow:hidden}
   body:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#e5e8f0 1px,transparent 1px),linear-gradient(90deg,#e5e8f0 1px,transparent 1px);background-size:40px 40px;opacity:.7}
   .left{position:relative;flex:1}
   h1{font-size:76px;margin:0;letter-spacing:-2.5px;color:#0f172a;white-space:nowrap}
-  p{font-size:34px;line-height:1.22;color:#334155;margin:24px 0 28px;max-width:560px;letter-spacing:-.4px}
+  p{font-size:34px;line-height:1.22;color:#334155;margin:24px 0 28px;max-width:520px;letter-spacing:-.4px}
   .chips{display:flex;gap:8px}
-  .chip{font:600 16px Menlo,monospace;color:#3730a3;background:#e0e7ff;border-radius:8px;padding:6px 10px}
-  .card{position:relative;width:500px;background:#0f172a;border-radius:18px;padding:24px 26px;font:15px/1.7 Menlo,monospace;color:#cbd5e1;box-shadow:0 30px 60px -25px rgba(15,23,42,.6)}
-  .g{color:#34d399}.m{color:#64748b}.y{color:#fbbf24}.b{color:#f8fafc;font-weight:bold}
+  .chip{font:600 20px Menlo,monospace;color:#3730a3;background:#e0e7ff;border-radius:8px;padding:7px 12px}
+  .card{position:relative;width:540px;box-sizing:border-box;background:#0f172a;border-radius:18px;padding:34px 38px 32px;color:#e2e8f0;box-shadow:0 30px 60px -25px rgba(15,23,42,.6)}
+  .card h2{margin:0 0 20px;font-size:27px;line-height:1.25;font-weight:600;color:#f8fafc;letter-spacing:-.2px}
+  .row{display:flex;align-items:center;gap:24px;padding:14px 0;border-top:1px solid #293548}
+  .row b{flex:none;width:92px;font-size:68px;line-height:1;letter-spacing:-3px;font-variant-numeric:tabular-nums}
+  .row span{font-size:25px;line-height:1.25}
+  .a{color:#93c5fd}.g{color:#34d399}.y{color:#fbbf24}
 </style></head><body>
 <div class="left">
   <h1>agent-harness</h1>
-  <p>Say what you want in plain words. Your coding agent finishes it, proves it, and asks you for one thing at a time.</p>
-  <div class="chips"><span class="chip">Claude Code</span><span class="chip">Codex</span><span class="chip">Agent Skills</span><span class="chip">hooks</span></div>
+  <p>Say what you want in plain words. Your coding agent finishes it, checks it like a user would, and asks you for one thing at a time.</p>
+  <div class="chips"><span class="chip">Claude Code</span><span class="chip">Codex</span></div>
 </div>
-<div class="card"><span class="m">&gt; make the invoicer production ready</span><br><br><span class="b">Invoicer - launched.</span> Rows: <span class="g">23/25 verified</span><br>Done: checkout tested end to end,<br>&nbsp;&nbsp;deployed, phone + desktop screenshots<br><span class="y">NEEDS YOU (1 of 1):</span> Stripe -&gt; activate<br>&nbsp;&nbsp;live mode -&gt; unblocks real payments<br><span class="m">Next: store screenshots, run in 3 hours</span></div>
+<div class="card">
+  <h2>A real run: an invoice app, built in about two hours</h2>
+  <div class="row"><b class="a">7</b><span>user flows tested in a real browser</span></div>
+  <div class="row"><b class="g">19</b><span>faults found by its own testers and fixed</span></div>
+  <div class="row"><b class="y">1</b><span>thing left for the person to do</span></div>
+</div>
 </body></html>
