@@ -1,7 +1,7 @@
 <h1 align="center">agent-harness</h1>
 
 <p align="center">
-  <em>Say what you want in plain words. Your coding agent sizes the job, finishes it, proves it,<br>and asks you for one thing at a time.</em>
+  <em>Say what you want in plain words. Your coding agent finishes it, checks it like a user would,<br>and asks you for one thing at a time.</em>
 </p>
 
 <p align="center">
@@ -11,37 +11,41 @@
   <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Codex-0f172a" alt="Works with Claude Code and Codex">
 </p>
 
-Skills, rules and hooks that turn a coding agent (Claude Code, Codex, or any agent that reads `AGENTS.md` and Agent Skills) into a product team, a CEO or a portfolio manager, depending on what you ask. You talk in plain words. The agent sizes the job, finishes it, verifies it with real evidence, and asks you only for what it truly cannot do, one exact action at a time.
+Free skills, rules and hooks for Claude Code and Codex. Ask for a small fix and the agent fixes it and tests it. Say "build X" or "finish it" and it works like a product team: it writes the spec, builds, tests every user flow in a real browser, repairs what it finds, and stops when each part has proof.
 
-## Try the checks locally
+## Start
 
-With Bash, Git and Python 3, clone the project and run its [test suite](tests/test.sh) locally.
-The tests feed sample replies to the Stop hook using a stand-in for the model.
-Install and uninstall run in a temporary home directory.
+Say this to Claude Code or Codex:
+
+```text
+Install agent-harness from https://github.com/fainir/agent-harness.
+Show me the dry run first.
+```
+
+Or install it yourself, on macOS or Linux with Git and Python 3:
 
 ```bash
-trial_dir=$(mktemp -d) &&
-  git clone --depth 1 https://github.com/fainir/agent-harness "$trial_dir/agent-harness" &&
-  bash "$trial_dir/agent-harness/tests/test.sh"
+git clone https://github.com/fainir/agent-harness ~/agent-harness
+cd ~/agent-harness
+./install.sh --dry-run   # lists everything it would change
+./install.sh
 ```
 
-A passing trial exits with status 0 and ends with a failure count of zero.
-The trial checkout is available at `$trial_dir/agent-harness`.
-[Install agent-harness](#install) to use it in your agent.
+Then open a new session in a project and type `finish it`, or name one bug. In Codex, run `/hooks` once to trust the hooks. `./install.sh --uninstall` takes it all out again ([details](#install-in-detail)).
 
-After installation, [try a release note that fails its check](examples/release-notes-check.md). The exercise starts with a missing line, shows the failing command, then checks the agent’s edit. Run the same check for a second release in a fresh session.
+## A real run
 
-Once installed, every big job ends with a report in the same shape (format from the
-`run-company` skill):
+<a href="https://fainir.github.io/invoicer-demo/"><img src="assets/invoicer-run.png" alt="Invoicer, the app from this run: an invoice with a live preview on a computer, and the list of invoices on a phone"></a>
 
-```
-> make the invoicer production ready
+[Invoicer](https://fainir.github.io/invoicer-demo/) makes invoices in the browser. Claude Code built it in about two hours with an early version of these skills, on October 29, 2026. What it did besides writing the code:
 
-Invoicer - launched. Rows: 23/25 verified, 1 owner, 1 waiting
-Done: checkout tested end to end (qa/checkout/), deployed and checked at its URL, phone and desktop screenshots
-NEEDS YOU (1 of 1): Stripe -> activate live mode -> unblocks real payments
-Next: app store screenshots, next run in 3 hours
-```
+| | |
+|---|---|
+| **7 user flows** | tested in a real browser, from the first invoice to a browser whose storage is full, each with notes and screenshots |
+| **19 faults** | found by its own testers, fixed and tested again. One of them: a double click on Save stored the same invoice twice |
+| **1 thing for the person** | make the repository public, so that the site goes live |
+
+You can read all of it: [the ledger with every flow and fault](https://github.com/fainir/invoicer-demo/blob/main/READINESS.md), [the test notes](https://github.com/fainir/invoicer-demo/tree/main/qa) and [each commit](https://github.com/fainir/invoicer-demo/commits/main).
 
 ## What it does
 
@@ -61,37 +65,7 @@ Next: app store screenshots, next run in 3 hours
 - **Self-review loop.** Every friction and every owner ask is logged. A weekly review (`learn` skill) follows the propose, probe, compose loop of [Harness²](https://arxiv.org/abs/2610.14224): it picks one recurring cause, proposes up to two fixes, runs the current harness and the candidate side by side on the same real task in offline copies (`probe.sh`, judged blind), and adopts, merges or keeps the base. Kept changes form an experience library (`applied.md`) that later reviews reuse; a change stays only if verified rows hold and owner asks per run go down.
 - **Short answers.** The closing message answers your last message and nothing else; a hook sizes it to what you wrote.
 
-## Save a release handoff
-
-When a release spans sessions, keep the result, its evidence and one next check together.
-After running the Verify skill, record what passed, where to see the proof and when to check again.
-
-Try it in [the Launch notes sample](https://plainer.app/try?start=launch-notes) in Plainer, my notes and planning app. Open it as a guest, add one line such as “Checked the live pricing page on a phone. Review checkout in two days,” and reload. The edit stays in this browser.
-
-Notes and planning are free. If you want a personal allowance for Plainer's built-in assistant, [compare Free and Pro](https://plainer.app/pricing/from-agent-harness). The 14-day Pro trial requires a card and renews unless you cancel.
-
-## Read a Claude Code print capture
-
-If a Stop hook asks for a follow-up, save the stream to retain earlier responses as well as the final result.
-
-```bash
-claude -p "Review this diff without editing it" --output-format stream-json --verbose > run.jsonl
-python3 -I examples/claude-print-report.py run.jsonl
-```
-
-On Windows, the capture command runs in Command Prompt. Use `py -3 -I examples/claude-print-report.py run.jsonl` to read the file.
-
-The example emits one JSON line per assistant text message marked with `parent_tool_use_id: null` and keeps result events intact, including their error status. It also accepts a saved JSON event array or single result. Earlier turns are available when they were captured.
-[Claude Code print-mode output](https://code.claude.com/docs/en/headless#stream-responses) · [Main-conversation messages](https://code.claude.com/docs/en/headless#follow-subagent-messages).
-
-## Install
-
-```bash
-git clone https://github.com/fainir/agent-harness ~/agent-harness
-cd ~/agent-harness
-./install.sh --dry-run
-./install.sh
-```
+## Install in detail
 
 `--dry-run` lists directories, skill links, rule files, hook settings and backups before making changes. Use `./install.sh --dry-run --tool codex` or `./install.sh --dry-run --tool claude` to see one tool's plan. Drop `--dry-run` to apply that plan. Run `./install.sh --help` for the full options.
 
@@ -100,6 +74,22 @@ At skill and hook link paths, the installer preserves existing files, directorie
 The installer links shared skills into `~/.agents/skills` and the selected tools' skill folders. It adds a marked block to their rules files and registers the hooks in their settings. If a rules or settings file is a symlink, the preview shows the target file to be edited. In Codex, run `/hooks` once to trust the hooks. Run `./install.sh --uninstall` to remove this installation's links, rules block and hook entries. If an older version already overwrote a link, recover its original target from your own backup.
 
 Other agents: point them at `~/.agents/skills` and paste `rules/harness.md` into their `AGENTS.md` or system prompt.
+
+### Test it before you install
+
+With Bash, Git and Python 3, clone the project and run its [test suite](tests/test.sh) locally.
+The tests feed sample replies to the Stop hook using a stand-in for the model.
+Install and uninstall run in a temporary home directory.
+
+```bash
+trial_dir=$(mktemp -d) &&
+  git clone --depth 1 https://github.com/fainir/agent-harness "$trial_dir/agent-harness" &&
+  bash "$trial_dir/agent-harness/tests/test.sh"
+```
+
+A passing trial exits with status 0 and ends with a failure count of zero.
+The trial checkout is available at `$trial_dir/agent-harness`.
+After installing, [try a release note that fails its check](examples/release-notes-check.md). The exercise starts with a missing line, shows the failing command, then checks the agent’s edit. Run the same check for a second release in a fresh session.
 
 ### Background runs
 
@@ -135,6 +125,31 @@ disposable copy.
 - The agent is only as good as the model and the accounts it can reach. Payments, supplier and platform accounts, domains and anything legal stay owner actions.
 - The done check calls a small model at the end of long turns; it fails open, so a broken judge never traps a session.
 - Background runs use your CLI logins and spend model usage while they run. Pause one with `schedule.sh --remove <dir>`.
+
+## Extras
+
+### Read a Claude Code print capture
+
+If a Stop hook asks for a follow-up, save the stream to retain earlier responses as well as the final result.
+
+```bash
+claude -p "Review this diff without editing it" --output-format stream-json --verbose > run.jsonl
+python3 -I examples/claude-print-report.py run.jsonl
+```
+
+On Windows, the capture command runs in Command Prompt. Use `py -3 -I examples/claude-print-report.py run.jsonl` to read the file.
+
+The example emits one JSON line per assistant text message marked with `parent_tool_use_id: null` and keeps result events intact, including their error status. It also accepts a saved JSON event array or single result. Earlier turns are available when they were captured.
+[Claude Code print-mode output](https://code.claude.com/docs/en/headless#stream-responses) · [Main-conversation messages](https://code.claude.com/docs/en/headless#follow-subagent-messages).
+
+### Save a release handoff
+
+When a release spans sessions, keep the result, its evidence and one next check together.
+After running the Verify skill, record what passed, where to see the proof and when to check again.
+
+Try it in [the Launch notes sample](https://plainer.app/try?start=launch-notes) in Plainer, my notes and planning app. Open it as a guest, add one line such as “Checked the live pricing page on a phone. Review checkout in two days,” and reload. The edit stays in this browser.
+
+Notes and planning are free. If you want a personal allowance for Plainer's built-in assistant, [compare Free and Pro](https://plainer.app/pricing/from-agent-harness). The 14-day Pro trial requires a card and renews unless you cancel.
 
 ## Contributing
 
