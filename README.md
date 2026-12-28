@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Codex-0f172a" alt="Works with Claude Code and Codex">
 </p>
 
-Free skills, rules and hooks for Claude Code and Codex. Ask for a small fix and the agent fixes it and tests it. Say "build X" or "finish it" and it works like a product team: it writes the spec, builds, tests every user flow in a real browser, repairs what it finds, and stops when each part has proof.
+Free skills, rules and hooks for Claude Code and Codex. A small fix stays a small fix. "Build X" or "finish it" also gets a spec, a browser test of every user flow, and repairs.
 
 ## Start
 
@@ -19,7 +19,7 @@ Say this to Claude Code or Codex:
 
 ```text
 Install agent-harness from https://github.com/fainir/agent-harness.
-Show me the dry run first.
+Show me the dry run and wait for my OK.
 ```
 
 Or install it yourself, on macOS or Linux with Git and Python 3:
@@ -31,11 +31,11 @@ cd ~/agent-harness
 ./install.sh
 ```
 
-Then open a new session in a project and type `finish it`, or name one bug. In Codex, run `/hooks` once to trust the hooks. `./install.sh --uninstall` takes it all out again ([details](#install-in-detail)).
+Then open a new session in a project and type `finish it`, or name one bug. In Codex, run `/hooks` once to trust the hooks. `./install.sh --uninstall` removes its links, rules and hooks ([details](#install-in-detail)).
 
 ## A real run
 
-<a href="https://fainir.github.io/invoicer-demo/"><img src="assets/invoicer-run.png" alt="Invoicer, the app from this run: an invoice with a live preview on a computer, and the list of invoices on a phone"></a>
+<a href="https://fainir.github.io/invoicer-demo/"><img src="assets/invoicer-run.png" alt="Two screenshots from the agent's own tests of Invoicer: an invoice with its live preview on a computer, and the list of invoices on a phone"></a>
 
 [Invoicer](https://fainir.github.io/invoicer-demo/) makes invoices in the browser. Claude Code built it in about two hours with an early version of these skills, on October 29, 2026. What it did besides writing the code:
 
@@ -43,7 +43,7 @@ Then open a new session in a project and type `finish it`, or name one bug. In C
 |---|---|
 | **7 user flows** | tested in a real browser, from the first invoice to a browser whose storage is full, each with notes and screenshots |
 | **19 faults** | found by its own testers, fixed and tested again. One of them: a double click on Save stored the same invoice twice |
-| **1 thing for the person** | make the repository public, so that the site goes live |
+| **1 thing for the person** | make the repository public and turn on GitHub Pages, so that the site goes live |
 
 You can read all of it: [the ledger with every flow and fault](https://github.com/fainir/invoicer-demo/blob/main/READINESS.md), [the test notes](https://github.com/fainir/invoicer-demo/tree/main/qa) and [each commit](https://github.com/fainir/invoicer-demo/commits/main).
 
@@ -58,7 +58,7 @@ You can read all of it: [the ledger with every flow and fault](https://github.co
 | "build 50 products", "finish all my projects" | the portfolio head: a funnel with cheap validation and bounded parallel workers | `PORTFOLIO.md` |
 | a step that needs a person | the hiring manager: brief, post, screen, milestones, review | `hires/` |
 
-- **Done means verified.** Every row in a ledger needs evidence: a test, a screenshot at phone and desktop width, a URL check. A Stop hook (`done-check.py`) sends the agent back to work when the user's last request is not verifiably finished.
+- **Done means verified.** Every row in a ledger needs evidence: a test, a screenshot at phone and desktop width, a URL check. A Stop hook (`done-check.py`) checks whether your last request looks finished and, if not, sends the agent back once.
 - **One owner action at a time.** `OWNER.md` holds standing approvals (money caps, accounts, channels, decisions the agent makes alone). Inside them the agent acts; outside them it asks once: `NEEDS YOU (1 of 3): Stripe -> create the account -> unblocks checkout`. Moving money, signing, identity and new third-party accounts are always yours.
 - **It keeps running.** A session that runs a company or product registers it (`focus.sh`), and a Stop hook (`continue-ledger.sh`) sends it back to the next open row after any side request, until only owner or waiting rows remain; a guard lets it stop when it makes no progress. Between chats, `run-company/scripts/schedule.sh` installs a background job (launchd on macOS, cron on Linux) that runs `continue` every hour or few hours with no chat or app open.
 - **It improves itself, at two levels.** Each project keeps its own lessons in its `AGENTS.md` (`project-note.sh`), so the next run there starts smarter; lessons that recur across projects are promoted into the shared skills.
@@ -71,7 +71,7 @@ You can read all of it: [the ledger with every flow and fault](https://github.co
 
 At skill and hook link paths, the installer preserves existing files, directories and conflicting symlinks. Use `--replace-links` to explicitly replace conflicting symlinks. Run uninstall from the same checkout to restore their original targets, including relative and broken links. If you changed a path after installation, uninstall keeps your change and prints the saved target's location.
 
-The installer links shared skills into `~/.agents/skills` and the selected tools' skill folders. It adds a marked block to their rules files and registers the hooks in their settings. If a rules or settings file is a symlink, the preview shows the target file to be edited. In Codex, run `/hooks` once to trust the hooks. Run `./install.sh --uninstall` to remove this installation's links, rules block and hook entries. If an older version already overwrote a link, recover its original target from your own backup.
+The installer links shared skills into `~/.agents/skills` and the selected tools' skill folders. It adds a marked block to their rules files and registers the hooks in their settings. If a rules or settings file is a symlink, the preview shows the target file to be edited. In Codex, run `/hooks` once to trust the hooks. Run `./install.sh --uninstall` to remove this installation's links, rules block and hook entries. A background schedule you set up is removed with `schedule.sh --remove <dir>`. If an older version already overwrote a link, recover its original target from your own backup.
 
 Other agents: point them at `~/.agents/skills` and paste `rules/harness.md` into their `AGENTS.md` or system prompt.
 
@@ -115,7 +115,7 @@ disposable copy.
 
 ## Layout
 
-- `skills/` - `ship`, `production-ready`, `product-spec`, `ux-ui-review`, `qa-flows`, `release-gates`, `owner-actions`, `run-company`, `portfolio`, `hire`, `learn`. Each is a `SKILL.md` plus scripts and templates.
+- `skills/` - `ship`, `production-ready`, `product-spec`, `ux-ui-review`, `qa-flows`, `release-gates`, `owner-actions`, `run-company`, `portfolio`, `hire`, `learn`, `workspace`. Each is a `SKILL.md` plus scripts and templates.
 - `rules/harness.md` - the rules block the installer adds: size the job, finish it, the owner protocol, learning, writing.
 - `hooks/` - `done-check.py` (Stop, Claude and Codex), `continue-ledger.sh` (Stop: keep a focused session on its next open row), `reply-budget.sh` (UserPromptSubmit), `owner-action-nudge.sh` (Stop, one owner action and a missing-schedule warning), `rules-reload.sh` (PostToolUse, Claude), `zsh-guard.sh` (PreToolUse on Bash, Claude: when the shell is zsh, blocks a variable named `path`, an unsplit `$VAR` list, an unquoted URL with `?` and an unquoted `--include=*` glob, with the fix).
 - `tests/test.sh` - offline tests for every hook, the learn scripts and a full install and uninstall cycle in a throwaway home.
