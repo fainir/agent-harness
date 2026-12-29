@@ -6,7 +6,16 @@
 # and a Bash-tool or background shell never closes it, so the run waits forever (2026-11-01: 40 minutes; 2026-11-05).
 # Exit 2 with the reason on stderr blocks the call; anything else lets it run. ZSH_GUARD_FORCE=1 checks under any shell.
 # The check is Python, read from fd 3 so stdin stays the hook payload.
-exec python3 -I /dev/fd/3 3<<'PY'
+# Most commands hold none of the characters a trap needs: bash lets those through without starting Python. One star on
+# each side only: bash 3.2 backtracks on more, so a long command would cost more here than in Python.
+PAYLOAD="$(cat 2>/dev/null || true)"
+if [ "${#PAYLOAD}" -lt 20000 ]; then
+  case "${PAYLOAD#*\"command\":}" in  # the keys before the command (tool_name, transcript_path) hold these words too
+    *http*|*include*|*exclude*|*name*|*path*|*codex*|*[[:space:]\"\;\&\|\(]=*|*\\[ntr]=*|*set[[:space:]\\]*|*for[[:space:]\\]*) ;;
+    *) exit 0 ;;
+  esac
+fi
+exec python3 -I /dev/fd/3 3<<'PY' <<<"$PAYLOAD"
 import json, os, re, sys
 
 try:

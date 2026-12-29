@@ -10,6 +10,8 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 
 # 1. Syntax
 for f in "$HERE"/install.sh "$HERE"/hooks/*.sh "$HERE"/skills/*/scripts/*.sh; do check "bash -n $(basename "$f")" "bash -n '$f'"; done
+check "owner asks: repeats refused, answers remembered, open list" "python3 '$HERE/skills/learn/scripts/test_owner_asks.py' 2>&1 | grep -q '^OK'"
+check "effort check: stalled, moving, unknown" "python3 '$HERE/skills/run-company/scripts/test_effort.py' 2>&1 | grep -q '^OK'"
 check "python compiles done-check.py" "python3 -I -m py_compile '$HERE/hooks/done-check.py'"
 check "Claude print capture keeps earlier assistant text and final results" "python3 -I '$HERE/tests/test_claude_print_report.py'"
 check "background runners keep both clients' permission safeguards" "python3 -I '$HERE/tests/test_background_runners.py'"
@@ -20,6 +22,10 @@ check "reply budget: short prompt gets 4 lines" "rb '{\"prompt\":\"is it ready?\
 check "reply budget: 70 words get 10 lines" "rb \"{\\\"prompt\\\":\\\"$(yes w | head -70 | tr '\n' ' ')\\\"}\" | grep -q 'at most 10 lines'"
 check "reply budget: broken payload still answers" "rb 'not json' | grep -q 'Reply budget'"
 check "reply budget: the answer stays in the chat, not in a file" "rb '{\"prompt\":\"what changed?\"}' | grep -q 'in the chat as short sentences or bullets'"
+
+check "reply budget: only the person's own words count" "rb '{\"prompt\":\"is it ready? <system-reminder>one two three four five six seven eight nine ten eleven twelve thirteen fourteen</system-reminder>\"}' | grep -q 'wrote 3 words'"
+check "reply budget: an automatic event is not called a message from the user" "rb '{\"prompt\":\"<task-notification>done</task-notification>\"}' | grep -q 'automatic event'"
+check "reply budget: a bare continue asks for progress, not a status" "rb '{\"prompt\":\"continue\"}' | grep -q 'They want progress'"
 
 # 3. owner-action-nudge.sh
 mkdir -p "$T/co"; printf '# C\n\n## Owner actions\n\n1. Stripe -> create account -> unblocks checkout\n' > "$T/co/COMPANY.md"
@@ -54,6 +60,12 @@ dc() { (cd "$T" && printf '%s' "$1" | env -u DONE_CHECK PATH="$T/done-bin:$PATH"
 check "done check: continued turn passes" "[ \"\$(dc '{\"stop_hook_active\":true}')\" = '{}' ]"
 check "done check: NEEDS YOU passes" "[ \"\$(dc '{\"last_assistant_message\":\"Built. NEEDS YOU (1 of 1): Stripe -> sign up -> unblocks checkout\",\"cwd\":\"'$T'\"}')\" = '{}' ]"
 check "done check: short answer, nothing changed, passes" "[ \"\$(dc '{\"last_assistant_message\":\"Yes, it is ready.\",\"cwd\":\"'$T'\"}')\" = '{}' ]"
+check "done check: a reminder or a notification does not hide the person's request" "python3 -I -c '
+import json,sys
+s=open(sys.argv[1]).read(); g={}; exec(compile(s[:s.index(\"if os.environ.get(\\\"DONE_CHECK\\\"):  #\")],\"d\",\"exec\"),g)
+u=lambda t: json.dumps({\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":t}})
+p=g[\"last_messages\"]([u(\"old\"),u(\"<system-reminder>x</system-reminder> stop now\"),u(\"[SYSTEM NOTIFICATION - NOT USER INPUT] y\")])[0]
+sys.exit(p!=\"stop now\")' '$HERE/hooks/done-check.py'"
 check "done check: recursion guard" "[ \"\$(printf '{}' | DONE_CHECK=1 python3 -I '$HERE/hooks/done-check.py')\" = '{}' ]"
 
 git init -q "$T/done-repo" || exit 1

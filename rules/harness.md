@@ -32,7 +32,7 @@ Never inflate a small request into a big one; never shrink a big one into advice
 
 - `OWNER.md` holds standing approvals (money caps, accounts, channels, hiring, decisions the agent makes alone). Inside them act; outside them ask for one exact action, staged first (the page open in the owner's browser, every non-secret field filled, every step around the click done): `NEEDS YOU (1 of n): <where> -> <exact action> -> unblocks <what>`.
 - Always the owner's click: moving money, signing, registering a company or bank account, identity documents, new third-party accounts, statements in the owner's own name. Never ask for a password or code in chat.
-- Every ask is a cost: log it with `learn/scripts/owner-log.sh`, and turn a recurring ask into a standing rule the owner approves once.
+- Every ask is a cost: log it with `learn/scripts/owner-log.sh`, which refuses an ask any chat already made; record the answer with `owner-log.sh answered`, answer "what do you need from me?" from `owner-log.sh open`, and turn a recurring ask into a standing rule the owner approves once.
 
 ### Learn
 
@@ -43,5 +43,5 @@ Never inflate a small request into a big one; never shrink a big one into advice
 
 ### Writing
 
-- The closing message answers the user's last message and nothing else: a question gets 1 to 3 sentences; a task gets the result, its evidence and one NEEDS YOU in at most 8 lines. Say what the owner needs in the chat itself, as short sentences or a bullet list, never 'see the file' (files keep the record, not the answer).
+- The closing message answers the user's last message and nothing else: a question gets 1 to 3 sentences; a task gets the result, its evidence and one NEEDS YOU in at most 8 lines. Say what the owner needs in the chat itself, as short sentences or a bullet list, never 'see the file' (files keep the record, not the answer). Result first, bad news plainly.
 - Plain sentences, no invented jargon, no hash or ID walls. Use " - " instead of em or en dashes.

@@ -18,7 +18,7 @@ import sys
 
 JUDGE = sys.argv[sys.argv.index("--judge") + 1] if "--judge" in sys.argv[:-1] else "codex"
 SKIP = ("# AGENTS.md", "<environment_context>", "<skills_instructions>", "<turn_aborted>", "<permissions",
-        "<system-reminder>", "<command-", "<local-command", "Caveat:", "[Request interrupted")
+        "<system-reminder>", "<command-", "<local-command", "Caveat:", "[Request interrupted", "[SYSTEM NOTIFICATION")
 
 
 def out(obj):
@@ -40,29 +40,53 @@ def text_of(content):
     return " ".join(parts)
 
 
+AUTO = re.compile(r"<(system-reminder|task-notification|environment_context|ci-monitor-event)\b[^>]*>.*?</\1>", re.S)
+TAIL_WINDOWS = (4 << 20, 32 << 20, 128 << 20)  # bytes read from the end until the turn's prompt is inside
+
+
 def read_transcript(path):
-    """Last real user prompt and last assistant text, from a Codex rollout or a Claude Code transcript."""
+    """Last real user prompt and last assistant text, from a Codex rollout or a Claude Code transcript.
+
+    Reads backwards: the current turn sits at the end, and a long chat's transcript reaches gigabytes."""
     prompt, last = "", ""
     try:
-        with open(path, encoding="utf-8", errors="ignore") as fh:
-            for line in fh:
-                try:
-                    rec = json.loads(line)
-                except Exception:
-                    continue
-                pl = rec.get("payload") if isinstance(rec.get("payload"), dict) else None
-                if rec.get("type") == "response_item" and pl and pl.get("type") == "message":  # Codex
-                    role, t = pl.get("role"), text_of(pl.get("content")).strip()
-                elif rec.get("type") in ("user", "assistant") and isinstance(rec.get("message"), dict) and not rec.get("isMeta"):
-                    role, t = rec["type"], text_of(rec["message"].get("content")).strip()  # Claude Code
-                else:
-                    continue
-                if role == "user" and t and not t.startswith(SKIP):
-                    prompt = t
-                elif role == "assistant" and t:
-                    last = t
-    except Exception:
+        size = os.path.getsize(path)
+        for window in TAIL_WINDOWS:
+            with open(path, "rb") as fh:
+                fh.seek(max(0, size - window))
+                data = fh.read(window)
+            if size > window:
+                data = data[data.find(b"\n") + 1:]  # the first line is cut
+            prompt, last = last_messages(data.decode("utf-8", "ignore").split("\n"))
+            if (prompt and last) or size <= window:
+                break
+    except OSError:
         pass
+    return prompt, last
+
+
+def last_messages(lines):
+    prompt, last = "", ""
+    for line in lines:
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if not isinstance(rec, dict):
+            continue
+        pl = rec.get("payload") if isinstance(rec.get("payload"), dict) else None
+        if rec.get("type") == "response_item" and pl and pl.get("type") == "message":  # Codex
+            role, t = pl.get("role"), text_of(pl.get("content")).strip()
+        elif rec.get("type") in ("user", "assistant") and isinstance(rec.get("message"), dict) and not rec.get("isMeta"):
+            role, t = rec["type"], text_of(rec["message"].get("content")).strip()  # Claude Code
+        else:
+            continue
+        if role == "user":
+            t = AUTO.sub(" ", t).strip()  # a reminder in front of the person's words does not hide them
+        if role == "user" and t and not t.startswith(SKIP):
+            prompt = t
+        elif role == "assistant" and t:
+            last = t
     return prompt, last
 
 
