@@ -33,6 +33,8 @@ cd ~/agent-harness
 
 Then open a new session in a project and type `finish it`, or name one bug. In Codex, run `/hooks` once to trust the hooks. `./install.sh --uninstall` removes its links, rules and hooks ([details](#install-in-detail)).
 
+Only want a hook or two? [Claude Code hooks: examples to copy](docs/claude-code-hooks-examples.md).
+
 ## A real run
 
 <a href="https://fainir.github.io/invoicer-demo/"><img src="assets/invoicer-run.png" alt="Two screenshots from the agent's own tests of Invoicer: an invoice with its live preview on a computer, and the list of invoices on a phone"></a>
@@ -116,6 +118,7 @@ disposable copy.
 ## Layout
 
 - `skills/` - `ship`, `production-ready`, `product-spec`, `ux-ui-review`, `qa-flows`, `release-gates`, `owner-actions`, `run-company`, `portfolio`, `hire`, `learn`, `workspace`. Each is a `SKILL.md` plus scripts and templates.
+- `docs/claude-code-hooks-examples.md` - [Claude Code hooks: examples to copy](docs/claude-code-hooks-examples.md), one by one and without installing anything else: a desktop notification, protected files, a question before `git push`, formatting after every edit, context at the start of a session, a log of the commands.
 - `rules/harness.md` - the rules block the installer adds: size the job, finish it, the owner protocol, learning, writing.
 - `hooks/` - `done-check.py` (Stop, Claude and Codex), `continue-ledger.sh` (Stop: keep a focused session on its next open row), `reply-budget.sh` (UserPromptSubmit), `owner-action-nudge.sh` (Stop, one owner action and a missing-schedule warning), `rules-reload.sh` (PostToolUse, Claude), `zsh-guard.sh` (PreToolUse on Bash, Claude: when the shell is zsh, blocks a variable named `path`, an unsplit `$VAR` list, an unquoted URL with `?` and an unquoted `--include=*` glob, with the fix).
 - `tests/test.sh` - offline tests for every hook, the learn scripts and a full install and uninstall cycle in a throwaway home.
