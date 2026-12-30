@@ -32,11 +32,11 @@ class AsksTest(Base):
             code = owner_asks.main(["", *args] if args[0] in ("open", "answered") else ["", "log", *(list(args) + ["", ""])[:6]])
         return code, out.getvalue()
 
-    PACKS = "Approve fixed Acme credit packs of $5, $10 and $25 at the existing credit value"
+    PACKS = "Approve fixed Acme credit packs of $3, $8 and $20 at the existing credit value"
 
     def test_the_same_question_from_another_project_in_other_words_is_refused(self):
         self.assertEqual(self.sh("growth", "decision", self.PACKS, "x")[0], 0)
-        code, out = self.sh("acme", "decision", "Approve the $5, $10, and $25 fixed credit packs the payment provider suggested for Acme", "x")
+        code, out = self.sh("acme", "decision", "Approve the $3, $8, and $20 fixed credit packs the payment provider suggested for Acme", "x")
         self.assertEqual(code, 4, out); self.assertIn("already asked 1 time ", out); self.assertIn("growth", out); self.assertEqual(len(self.lines()), 1)
 
     def test_a_deadline_or_a_change_allows_one_more(self):
@@ -48,7 +48,7 @@ class AsksTest(Base):
         for answer in ("no: too early", "yes: go"):
             self.setUp()
             self.sh("a", "decision", self.PACKS, "x")
-            self.assertIn("closes 1 logged ask", self.sh("answered", "the $5 $10 $25 Acme credit packs", answer)[1])
+            self.assertIn("closes 1 logged ask", self.sh("answered", "the $3 $8 $20 Acme credit packs", answer)[1])
             code, out = self.sh("b", "decision", self.PACKS, "x")
             self.assertEqual(code, 4); self.assertIn(answer, out); self.assertIn("0 things", self.sh("open")[1])
 
@@ -68,10 +68,10 @@ class AsksTest(Base):
         self.assertEqual(self.sh("b", "decision", "אשר בבקשה את המחיר של הפוסטר ציפורים", "x")[0], 4)
 
     def test_other_amounts_products_and_actions_are_other_asks_and_short_repeats_are_caught(self):
-        for one, two, code in (("Approve publishing 10 shop listings for $25", "Approve publishing 20 shop listings for $25", 0),
-                               ("Approve publishing 10 shop listings for $25", "Approve publishing 25 shop listings for $10", 0),
+        for one, two, code in (("Approve publishing 10 shop listings for $20", "Approve publishing 20 shop listings for $20", 0),
+                               ("Approve publishing 10 shop listings for $20", "Approve publishing 25 shop listings for $8", 0),
                                ("Approve deploying production website for Acme", "Approve deploying production website for Globex", 0),
-                               ("Publish the 38 shop listings in the open tab", "Delete the 38 shop listings in the open tab", 0),
+                               ("Publish the 12 shop listings in the open tab", "Delete the 12 shop listings in the open tab", 0),
                                ("Approve Stripe billing", "Approve Stripe billing", 4), ("אשר", "אשר", 4),
                                ("Send the invoice to the printer customer", "Please approve sending the invoice to the printer customer", 4)):
             self.setUp()
@@ -104,7 +104,7 @@ class AsksTest(Base):
 
 class ShellTest(Base):
     def test_the_script_logs_refuses_and_records(self):
-        ask = "Approve fixed credit packs of $5, $10 and $25"
+        ask = "Approve fixed credit packs of $3, $8 and $20"
         env = dict(os.environ, LEARNINGS_DIR=self.tmp.name)
         def run(*args):
             return subprocess.run(["bash", os.path.join(HERE, "owner-log.sh"), *args], capture_output=True, text=True, env=env)
