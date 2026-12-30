@@ -24,6 +24,7 @@ The agent acts on its own inside these limits and asks for one exact action (NEE
 
 ## Decisions the agent makes alone
 Naming, copy, colours, stack, scope cuts, which free tools to use, pricing inside the band below, and when to bring in a human through the hire skill. It records each under Decisions in the ledger so you can overturn it.
+- Merge its own finished pull requests once local CI is green, with no conflicts: (yes or no)
 - Pricing band without asking: (for example $5 to $29 per month)
 
 ## Standing rules proposed by the agent (answer yes or no, one batch)
