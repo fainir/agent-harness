@@ -5,8 +5,8 @@ Usage: python3 -I effort.py [dir] [--days 14]
 Reads the runs of this folder from ~/.agents/learnings/runs.log (run-log.sh writes one line a run) and the Numbers table
 of COMPANY.md now and `--days` ago (from git), and prints a few lines ending in one verdict: MOVING, STALLED or UNKNOWN.
 Result numbers are the ones a customer moves: orders, revenue, profit, subscriptions, signups, customers, users.
-A script counts because the agent that ran the loop is a poor judge of it: on 2026-12-29 two companies had logged 1,251
-runs and 444 agent hours in 30 days for 142 dollars of sales, with targets a month overdue and no change of course.
+A script counts because the agent that ran the loop is a poor judge of it: a company can log hundreds of runs in a month
+with its targets overdue and no change of course.
 """
 import argparse, datetime as dt, os, re, subprocess, sys
 

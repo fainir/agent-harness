@@ -33,14 +33,14 @@ class EffortTest(unittest.TestCase):
         return effort.report(self.root, 14, TODAY)
 
     def test_many_runs_and_no_new_order_is_stalled_even_when_an_activity_number_grew(self):
-        self.company("22 orders", "22 orders, evening mail found none"); self.runs(30); self.runs(9, "other"); self.runs(9, day="2026-12-01")
+        self.company("30 orders", "30 orders, evening mail found none"); self.runs(30); self.runs(9, "other"); self.runs(9, day="2026-12-01")
         out = self.out()
         self.assertEqual(out[0], "Effort, last 14 days: 30 runs, 15 agent hours.")
         self.assertTrue(out[-1].startswith("STALLED"), out)
         self.assertNotIn("Listings", "\n".join(out))
 
     def test_a_result_that_moved_is_moving(self):
-        self.company("US$90.10 in the month", "US$142.05 in the month"); self.runs(30)
+        self.company("US$80.10 in the month", "US$200.50 in the month"); self.runs(30)
         self.assertTrue(self.out()[-1].startswith("MOVING:"), self.out())
 
     def test_few_runs_are_not_called_stalled(self):
@@ -58,9 +58,9 @@ class EffortTest(unittest.TestCase):
         self.assertTrue(self.out()[-1].startswith("UNKNOWN"))
 
     def test_a_falling_count_is_not_moving_when_the_cell_also_names_money(self):
-        self.company("22 orders, $100 revenue", "20 orders, $200 revenue"); self.runs(25)
+        self.company("30 orders, $100 revenue", "28 orders, $200 revenue"); self.runs(25)
         out = self.out()
-        self.assertIn("FELL, say so first in the report and find out why: Paid orders 22 -> 20.", out); self.assertTrue(out[-1].startswith("STALLED"), out)
+        self.assertIn("FELL, say so first in the report and find out why: Paid orders 30 -> 28.", out); self.assertTrue(out[-1].startswith("STALLED"), out)
 
     def test_a_number_that_restarts_each_month_is_not_compared_across_the_restart(self):
         self.company("22 this month", "1 this month"); self.runs(30, day="2027-01-04")
@@ -68,11 +68,11 @@ class EffortTest(unittest.TestCase):
         self.assertIn("restart each month", "\n".join(out)); self.assertTrue(out[-1].startswith("UNKNOWN"), out)
 
     def test_figures(self):
-        self.assertEqual(effort.figure("November 24 items, US$142.05", "Revenue in the month"), 142.05)
-        self.assertEqual(effort.figure("$27 from 3 orders", "Gross receipts"), 27)
-        self.assertIsNone(effort.figure("Partial November reconciliation. Shop net is $462.80. The estimate is $46.22", "Monthly operating profit"))
+        self.assertEqual(effort.figure("November 12 items, US$200.50", "Revenue in the month"), 200.50)
+        self.assertEqual(effort.figure("$40 from 4 orders", "Gross receipts"), 40)
+        self.assertIsNone(effort.figure("Partial November reconciliation. Shop net is $300.10. The estimate is $30.20", "Monthly operating profit"))
         self.assertEqual([effort.figure(c, "Revenue") for c in ("$2k", "$900", "$1.5M a year", "$3 monthly")], [2000, 900, 1.5e6, 3])
-        for cell, want in (("$0 verified in covered sources. At 10:41", 0), ("As of 2026-12-02: 1,400 stars", 1400), ("[22 orders](qa/2026/x.md)", 22), ("none yet", 0), ("Sixteen independent shop orders, eleven in November and 5 in December", 16), ("The evening mail found no sale and the watcher completed at 18 hours", None), ("-$5.50", -5.5), ("22 orders, $100 revenue", 22), ("November 24 items, US$142.05", 24)):
+        for cell, want in (("$0 verified in covered sources. At 10:41", 0), ("As of 2026-12-02: 1,200 stars", 1200), ("[30 orders](qa/2026/x.md)", 30), ("none yet", 0), ("Twelve independent shop orders, eight in November and 4 in December", 12), ("The evening mail found no sale and the watcher completed at 18 hours", None), ("-$5.50", -5.5), ("30 orders, $100 revenue", 30), ("November 12 items, US$200.50", 12)):
             self.assertEqual(effort.figure(cell), want, cell)
 
 

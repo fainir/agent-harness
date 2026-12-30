@@ -3,14 +3,19 @@
 import json, os, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import ask_shape, mine
+import ask_shape
+
+try:
+    import mine
+except ImportError:  # the transcript miner is not installed everywhere
+    mine = None
 
 ASK = "**NEEDS YOU: Stripe - create the account. It turns on checkout.**"
 
 
 class Shape(unittest.TestCase):
     def test_highlighted_only_when_bold_single_and_last(self):
-        for text in ("Built and live.\n\n" + ASK, "Done.\n**NEEDS YOU (1 of 3): GitHub - press Merge.**\n", "Done.\n\n**NEEDS YOU: Publish the 38 listings now for $7.60?**"):
+        for text in ("Built and live.\n\n" + ASK, "Done.\n**NEEDS YOU (1 of 3): GitHub - press Merge.**\n", "Done.\n\n**NEEDS YOU: Publish the 12 listings now for $6?**"):
             self.assertEqual(ask_shape.shape(text), "highlighted", text)
         for text in ("Built.\nNEEDS YOU: Stripe - create the account.", ASK + "\n\nNext: the pricing page.", ASK + "\n" + ASK, "Built.\nShould I publish it?", "Built.\n**Publish it now?**"):
             self.assertEqual(ask_shape.shape(text), "loose", text)
@@ -19,6 +24,7 @@ class Shape(unittest.TestCase):
         for text in ("Fixed. All 12 tests pass.", "Fixed.\n\n**NEEDS YOU: nothing.**", "NEEDS YOU: no new action.", "", "You asked: is it live? Yes, since 10:02."):
             self.assertEqual(ask_shape.shape(text), "none", text)
 
+    @unittest.skipUnless(mine, "no transcript miner here")
     def test_the_miner_still_counts_the_new_line(self):
         self.assertTrue(mine.owner_ask("Built.\n\n" + ASK).startswith("NEEDS YOU: Stripe"))
         self.assertEqual(mine.owner_ask("Built.\n\n**NEEDS YOU: nothing.**"), "")
