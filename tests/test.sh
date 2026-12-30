@@ -229,6 +229,20 @@ check "workspace: --stale lists a project only after its files change" "[ -z \"\
 perl -pi -e 's/\| todo \|/| building (me) |/' "$WS/COMPANY.md" && wsgen "$WS" >/dev/null 2>&1
 check "workspace: --diff prints only what a republish changes, not the publish wrapper" "out=\$(wsgen --diff '$T/ws-pub.html' '$WS/.workspace/artifact.html'); echo \"\$out\" | grep -q '^rows: 1 new or changed' && ! echo \"\$out\" | grep -q '^template' && [ \"\$(wsgen --diff '$WS/.workspace/artifact.html' '$WS/.workspace/artifact.html')\" = 'no changes since the published page' ] && ! wsgen --diff '$T/no-such-page.html' '$WS/.workspace/artifact.html' 2>&1 | grep -q 'no workspace data'"
 
+# hit-test.js: widths come from the page's media queries, on both sides of each breakpoint and inside the limits
+if command -v node >/dev/null 2>&1; then
+  cat > "$T/hit-widths.js" <<'JSCHECK'
+const fs = require("fs"), vm = require("vm");
+const rule = (t) => ({ media: { mediaText: t }, conditionText: t, cssRules: [] });
+const page = { document: { styleSheets: [{ media: { mediaText: "" }, cssRules: [rule("(max-width: 360px)")] }] }, matchMedia: (q) => ({ matches: false, media: q }) };
+page.window = page.globalThis = page;
+vm.createContext(page); vm.runInContext(fs.readFileSync(process.argv[2], "utf8"), page);
+const got = JSON.stringify([page.widthsToTest(), page.widthsToTest({ min: 280, max: 360 })]);
+if (got !== "[[320,359,360,361,375],[280,359,360]]" || typeof page.coveredControls !== "function") { console.error(got); process.exit(1); }
+JSCHECK
+  check "qa-flows: hit-test.js names the widths around each breakpoint" "node '$T/hit-widths.js' '$HERE/skills/qa-flows/scripts/hit-test.js'"
+fi
+
 # 7. install, reinstall, uninstall in a throwaway HOME
 H="$T/home"; mkdir -p "$H/.claude" "$H/.codex"; printf '# my own rules\n' > "$H/.claude/CLAUDE.md"
 printf '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"my-own-hook.sh"}]}]}}\n' > "$H/.claude/settings.json"

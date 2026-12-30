@@ -13,6 +13,7 @@ Start from `qa/README.md` "How to QA this project" (start command, test data, se
 
 1. **Fresh state**: new user / cleared storage / new test account (`qa+<flow>@example.com` style on the product's own sign-up; never a real third-party account).
 2. **Drive the real UI** at 375px and desktop (or the simulator, or the real bot channel). Click what a user clicks, type what a user types. No API shortcuts for the verdict.
+   **A press counts when the state changed, not when the tool says "clicked".** Another element can lie over a button that looks fine in the screenshot and in the page tree; the tool then presses the other one and still reports success, and a click from a script (`.click()`, a dispatched event, `force`) works on a button no person can press. So press by position or reference, then read what changed. To list such buttons, run `scripts/hit-test.js` (next to this file) in the page, then `coveredControls()` at 320 px and at each width of `widthsToTest()`.
 3. **Unhappy paths**: wrong input, empty input, double submit, back button, refresh mid-flow, slow network, expired session, no permission. Each one either behaves well or becomes a defect row.
 4. **Watch the plumbing**: browser console has no errors; network has no 4xx/5xx except intended; no secrets or PII in URLs or logs.
 5. **Evidence**: `qa/<F-id>/<yyyy-mm-dd>-<width>.png` (one per key step) and `qa/<F-id>/notes.md` (steps, result, date, build or commit). Link `notes.md` from the row.
