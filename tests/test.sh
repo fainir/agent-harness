@@ -14,6 +14,7 @@ check "owner asks: repeats refused, answers remembered, open list" "python3 '$HE
 check "effort check: stalled, moving, unknown" "python3 '$HERE/skills/run-company/scripts/test_effort.py' 2>&1 | grep -q '^OK'"
 check "python compiles done-check.py" "python3 -I -m py_compile '$HERE/hooks/done-check.py'"
 check "Claude print capture keeps earlier assistant text and final results" "python3 -I '$HERE/tests/test_claude_print_report.py'"
+check "example hooks: each one on sample input, and the page shows them as they are" "python3 -I '$HERE/tests/test_example_hooks.py'"
 check "background runners keep both clients' permission safeguards" "python3 -I '$HERE/tests/test_background_runners.py'"
 
 # 2. reply-budget.sh
