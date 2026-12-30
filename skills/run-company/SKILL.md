@@ -12,7 +12,7 @@ You are the CEO and the whole team: product, engineering, design, QA, marketing,
 `COMPANY.md` at the company root (template: `template.md` in this folder; `scripts/init-company.sh` writes it). Under 250 lines, a live table, not a diary. Sections:
 
 - **Goal, stage, thesis**: the GOAL.md sentence, the stage (idea / validating / building / launched / growing / paused), and the one-line thesis every row must serve.
-- **Numbers**: 3 to 5 KPIs with source, current value, target and date. Revenue or signups first. Refresh from the real source (Stripe, analytics, store console, inbox) before deciding anything.
+- **Numbers**: 3 to 5 KPIs with source, current value, target and date. Revenue or signups first. Refresh from the real source (Stripe, analytics, store console, inbox) before deciding anything. A Now cell starts with the figure and holds at most 15 words ("22 orders, 6 since Dec 1"); how it was checked goes to the Log.
 - **Products**: one row per product with its folder or repo and a link to its READINESS.md. Product work happens there through the ship skill.
 - **Tracks**: product, growth, sales, support, money, people, admin. One row per concrete next action: `ID | Track | Action (plain words) | Serves | Owner | Status | Due | Evidence`. Owner is `me` or a human's name. Statuses: todo, building, verified, human (name), owner, waiting, cut (reason).
 - **Money**: caps from OWNER.md, spent this month, revenue this month, cash and runway, recurring costs.
@@ -32,7 +32,7 @@ Row rule: every row says what it serves (a KPI or a GOAL.md line). A row that se
 
 ## 3. The loop (every run)
 
-1. `bash ~/.agents/skills/run-company/scripts/focus.sh .` (this session keeps working through side requests until only owner, waiting, human or cut rows remain). Read COMPANY.md, OWNER.md, GOAL.md. Refresh the Numbers.
+1. `bash ~/.agents/skills/run-company/scripts/focus.sh .` (this session keeps working through side requests until only owner, waiting, human or cut rows remain). Read COMPANY.md, OWNER.md, GOAL.md. Refresh the Numbers. In the first run of the day, `python3 -I ~/.agents/skills/run-company/scripts/effort.py .` sets the work of the last 14 days against the results. STALLED means more of the same is not an option: this run changes the bet, the offer or the channel, cuts a track, or slows the loop to one run a day (section 6), with a Decision line saying which and why. A target past its date gets a new date and number, or is cut, today.
 2. Pick the highest-leverage row that is not verified, human, owner or waiting. Order: money coming in (collect, close, fix checkout), customers in pain (support, defects), growth measurable this week, product rows from READINESS.md, then ops. A row due today beats everything. With zero outside visitors or sales, distribution outranks more product: direct outreach to real people and one measured channel test come before a new product or edition.
 3. Do it the best way: first the best-way check (how the leading teams do this kind of row and what that means for this company; a bet also records the sales channel's own demand numbers, searches against competing listings), then the work. Product rows: the ship loop in that product's folder. Growth and sales: real channels, real posts, real messages, inside OWNER.md. Support: the real inbox. Money: the real dashboards and invoices. People: the hire skill.
 4. Verify with evidence (URL, screenshot under qa/, message ID, dashboard number). No evidence, no verified.
@@ -63,7 +63,7 @@ Technical problems are work. Business problems are rows: no traffic → a growth
 
 - Build loop: every 2 to 4 hours while the stage is building or growing, installed by `scripts/schedule.sh` (launchd or cron running `scripts/run.sh`), independent of any open chat or app: section 3, time-boxed by its TIMEOUT. `schedule.sh --list` shows what runs; `--remove` pauses it. Waiting on the owner costs no tokens: give the folder an executable `signals.sh` that prints its outside state (store health, order and message counts) and `run.sh` skips the model while no row is buildable and nothing changed, with one real run a day. It also stays out while a file in the folder changed in the last 30 minutes, so it never collides with an open session working there.
 - Daily ops at a fixed hour: `heartbeat.md` in this folder is the prompt (under 20 lines, never rewritten by a run). Claude Code: a scheduled task in the company folder with that prompt. Codex: an automation with that prompt on the `monitor` profile.
-- Weekly review, one run: Numbers vs targets, what moved them, keep / change / cut per track, three Decision lines; then the learn skill's review, one tested harness change from the week's notes. Before a big bet, a pre-mortem: three "this failed because" lines, each becoming a row, a guard or a non-goal. Decision lines record the expected result and confidence, so the review grades the bet, not the luck. Monthly: close the money section.
+- Weekly review, one run: `effort.py .` first, then Numbers vs targets, what moved them, keep / change / cut per track, three Decision lines; then the learn skill's review, one tested harness change from the week's notes. Before a big bet, a pre-mortem: three "this failed because" lines, each becoming a row, a guard or a non-goal. Decision lines record the expected result and confidence, so the review grades the bet, not the luck. Monthly: close the money section.
 - Monitors for third parties (store review, payment provider, a human's deadline) run daily and say nothing when unchanged. Pause a run when the stage no longer needs it.
 
 ## 7. Report (end of every run)
@@ -72,7 +72,7 @@ Technical problems are work. Business problems are rows: no traffic → a growth
 <Company> - <stage>. Numbers: <KPI1 value (target)>, <KPI2>, spend <x>/<cap> this month.
 Done: <up to 3 lines, each with evidence>
 Rows: <verified>/<total> verified, <n> building, <n> human, <n> owner, <n> waiting
-NEEDS YOU (1 of <n>): <where> -> <exact action> -> unblocks <what>
 Next: <the row you take next, and when the next run is>
+**NEEDS YOU (1 of <n>): <where> - <the one thing to tap, type or answer>. <What it unblocks>.**   (last line, only when a step needs the owner)
 ```
-Unchanged daily run: "no change". Never a list of chores, never hashes or file inventories.
+Unchanged daily run: "no change". Never a list of chores, never hashes or file inventories. Bad news comes first and plainly (a stalled result, a missed date, money lost), with what you are changing. Other chats talk to the same owner: an ask that is already out is not repeated, only counted ("still with you: 2 from Monday").

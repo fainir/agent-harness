@@ -54,8 +54,8 @@ Create once, reuse everywhere: one payment account, one email sender, one analyt
 ```
 Portfolio: <active>/<max> active; funnel <queue>/<validating>/<building>/<launched>/<growing>, cut <n>; spend <x>/<cap> this month.
 Moved: <up to 5 lines: company -> new stage or KPI, evidence>
-NEEDS YOU (1 of <n>): <batched action>
 Next run: <when>; next from the queue: <ids>
 All projects: <the hub page>
+**NEEDS YOU (1 of <n>): <the batched action>**   (last line, only when a step needs the owner)
 ```
 Before the report, refresh the pages: `workspace.py --stale` names the companies whose files changed; rebuild and republish those, then the hub (workspace skill).

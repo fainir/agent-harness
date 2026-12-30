@@ -32,5 +32,5 @@ for f in COMPANY.md PORTFOLIO.md; do
   break
 done
 [ "$n" -gt 0 ] || exit 0
-echo "owner actions open: $n. End the turn with exactly one, in this shape: NEEDS YOU (1 of $n): <where> -> <exact action> -> unblocks <rows>. First on the list: ${first:0:160}" >&2
+echo "owner actions open: $n. End the answer with exactly one, as the last line, in bold: **NEEDS YOU (1 of $n): <where> - <the one thing to tap, type or answer>**. First on the list: ${first:0:160}" >&2
 exit 0
