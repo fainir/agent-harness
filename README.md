@@ -154,6 +154,10 @@ Try it in [the Launch notes sample](https://plainer.app/try?start=launch-notes) 
 
 Notes and planning are free. If you want a personal allowance for Plainer's built-in assistant, [compare Free and Pro](https://plainer.app/pricing/from-agent-harness). The 14-day Pro trial requires a card and renews unless you cancel.
 
+### Check the security before strangers use it
+
+If the thing you release is a website or an app, the [Vibe coding security checklist](https://betterloopai.com/vibe-coding-security-checklist?utm_source=github&utm_medium=readme&utm_campaign=agent-harness-checklist) has 20 checks for it: from outside like a stranger, with two test accounts, around the money and in the code. You get commands to copy and a prompt your agent can work through. It is a page of Betterloop, my website checker, and the commands need no account.
+
 ## Contributing
 
 Run `bash tests/test.sh` before a pull request. Keep the harness small: `learn/scripts/size.sh` enforces a size budget, and a change that grows it must pay for itself.
