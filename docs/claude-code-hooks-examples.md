@@ -11,7 +11,7 @@ A hook is a command of yours that Claude Code runs at a fixed moment: before it 
 | [Session start](#5-session-start-tell-claude-where-the-work-stands) | `SessionStart` | Claude knows the branch, the last commits and the open tasks |
 | [Command log](#6-keep-a-list-of-the-commands) | `PostToolUse`, `PostToolUseFailure` | A list of every command that Claude ran, also those that failed |
 
-Two bigger ones are at the end: [do not stop before the tests pass](#7-do-not-stop-before-the-tests-pass) and [stop shell mistakes before they happen](#8-stop-shell-mistakes-before-they-happen).
+Two bigger ones are at the end: [do not stop before the tests pass](#7-do-not-stop-before-the-tests-pass) and [stop shell mistakes before they happen](#8-stop-shell-mistakes-before-they-happen). One has its own page: [approve Claude Code from your phone](approve-claude-code-from-your-phone.md).
 
 ## Install
 

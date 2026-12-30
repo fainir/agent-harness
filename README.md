@@ -33,7 +33,7 @@ cd ~/agent-harness
 
 Then open a new session in a project and type `finish it`, or name one bug. In Codex, run `/hooks` once to trust the hooks. `./install.sh --uninstall` removes its links, rules and hooks ([details](#install-in-detail)).
 
-Only want a hook or two? [Claude Code hooks: examples to copy](docs/claude-code-hooks-examples.md).
+Only want a hook or two? [Claude Code hooks: examples to copy](docs/claude-code-hooks-examples.md). Away from the computer? [Approve Claude Code from your phone](docs/approve-claude-code-from-your-phone.md).
 
 ## A real run
 
