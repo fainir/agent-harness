@@ -170,5 +170,5 @@ verdict = ask_judge(
 )
 if verdict.upper().startswith("CONTINUE"):
     reason = verdict.split(":", 1)[1].strip() if ":" in verdict else "finish the request"
-    out({"decision": "block", "reason": reason + " (done check: finish it now with evidence, then report; one NEEDS YOU line only if the owner must act)"})
+    out({"decision": "block", "reason": reason + " (done check: finish it now with evidence, then report; one bold NEEDS YOU line, last, only if the owner must act)"})
 out({})

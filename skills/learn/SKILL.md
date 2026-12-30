@@ -41,5 +41,5 @@ Owner asks: <n> in the window, <older -> newer per run>, top class <class>; prop
 Probe: <A vs B in one line: what differed>; composed: <adopted | merged | kept base> because <observation>
 Changed: <file or script> -> <one sentence> (test: <what ran>) PR <link or none>
 Verdict on the previous change: keep | revert | pending (<runs seen>)
-NEEDS YOU (1 of 1): <PR link> -> merge -> unblocks install.sh parity   (only when a PR is open)
+**NEEDS YOU: <PR link> - merge it.**   (last line, only when a PR is open)
 ```

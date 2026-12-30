@@ -72,7 +72,7 @@ Technical problems are work. Business problems are rows: no traffic → a growth
 <Company> - <stage>. Numbers: <KPI1 value (target)>, <KPI2>, spend <x>/<cap> this month.
 Done: <up to 3 lines, each with evidence>
 Rows: <verified>/<total> verified, <n> building, <n> human, <n> owner, <n> waiting
-NEEDS YOU (1 of <n>): <where> -> <exact action> -> unblocks <what>
 Next: <the row you take next, and when the next run is>
+**NEEDS YOU (1 of <n>): <where> - <the one thing to tap, type or answer>. <What it unblocks>.**   (last line, only when a step needs the owner)
 ```
 Unchanged daily run: "no change". Never a list of chores, never hashes or file inventories. Bad news comes first and plainly (a stalled result, a missed date, money lost), with what you are changing. Other chats talk to the same owner: an ask that is already out is not repeated, only counted ("still with you: 2 from Monday").

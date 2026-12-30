@@ -6,6 +6,6 @@ Daily ops for <Company> in <folder>. Read COMPANY.md, OWNER.md and GOAL.md first
 5. If time remains, take the single highest-leverage row and do it with evidence.
 6. Update rows and one Log line, commit, push.
 Nothing changed and nothing to do: reply "no change" and end.
-Something changed: the run-company report (under 10 lines) with at most one NEEDS YOU line.
+Something changed: the run-company report (under 10 lines) with at most one bold NEEDS YOU line, last.
 Never edit this prompt. State lives in COMPANY.md and .runtime/, never here.
 Turn this automation off when COMPANY.md Stage is paused.
