@@ -15,6 +15,7 @@ check "effort check: stalled, moving, unknown" "python3 '$HERE/skills/run-compan
 check "python compiles done-check.py" "python3 -I -m py_compile '$HERE/hooks/done-check.py'"
 check "Claude print capture keeps earlier assistant text and final results" "python3 -I '$HERE/tests/test_claude_print_report.py'"
 check "example hooks: each one on sample input, and the page shows them as they are" "python3 -I '$HERE/tests/test_example_hooks.py'"
+check "approve from your phone: the question, the answer and every way it can fail" "python3 -I '$HERE/tests/test_ask_on_phone.py'"
 check "background runners keep both clients' permission safeguards" "python3 -I '$HERE/tests/test_background_runners.py'"
 
 # 2. reply-budget.sh
