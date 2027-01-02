@@ -11,7 +11,7 @@ The owner should never receive a list of chores. They get one exact action, ever
 
 Paying or entering card details; creating or verifying an account on a third-party service; a password, 2FA code or passkey; accepting legal terms; buying a domain; a physical action (plug in a phone, tap a prompt on their device); granting an OS permission; a product decision you genuinely cannot make. A step outside what the owner asked or allowed is an ask too. A choice inside the request that is free or reversible is not: take the default and say it in the result. With a standing yes in the global rules or OWNER.md, neither is merging your own finished pull request (local CI green, no conflicts): merge it. Everything else, including "test it yourself", "read the docs", "configure the server", is your job.
 
-Before asking, check saved sign-ins (a credentials or account-access tool, if your setup has one) and OWNER.md "Decisions the agent makes alone" (the owner may already have delegated it). Every ask is a cost: the learn review drives owner asks per run down, so prefer a standing rule, a saved sign-in, a default you decide, a test mode or a template over a one-off ask.
+Before asking, check saved sign-ins (a credentials tool, if your setup has one) and OWNER.md "Decisions the agent makes alone" (the owner may already have delegated it). Every ask is a cost: the learn review drives owner asks per run down, so prefer a standing rule, a saved sign-in, a default you decide, a test mode or a template over a one-off ask.
 
 ## Standing approvals: OWNER.md
 
